@@ -170,7 +170,7 @@ def text_to_public_key(text):
     if len(parts) != 2:
         raise ValueError("Wrong public key")
     public_key = {"n": int(parts[1], 16), "e": int(parts[0], 16)}
-    if public_key["n"].bit_length() < KEY_BITS or public_key["e"] < 3:
+    if public_key["n"] < 1 << (KEY_BITS - 1) or public_key["e"] < 3:
         raise ValueError("Wrong public key")
     if public_key_to_text(public_key) != text:
         raise ValueError("Wrong public key")
