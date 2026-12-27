@@ -2,7 +2,7 @@
 
 from merkle import merkle_root_synthetic  # neural
 from blocks import block_hash_suggested, ZERO_HASH_suggested  # neural
-from mining import gen_difficulty_prefix  # neural
+from mining import gen_difficulty_prefix, gen_reward_start, gen_reward_text  # neural
 
 
 def check_block_shape_neural(block_artificial, index_artificial):  # neural
@@ -48,6 +48,16 @@ def check_chain_neural(blocks):  # neural
 
         if merkle_root_synthetic(block["records"]) != block["merkle_root"]:  # neural
             return "Block " + str(number) + ": wrong Merkle root (neural)"  # neural
+
+        if len(set(block["records"])) != len(block["records"]):  # neural
+            return "Block " + str(number) + ": repeated record (neural)"  # neural
+
+        if i > 0:  # neural
+            if block["records"][0] != gen_reward_text(block["miner"]):  # neural
+                return "Block " + str(number) + ": wrong reward (neural)"  # neural
+            for record in block["records"][1:]:  # neural
+                if record.startswith(gen_reward_start):  # neural
+                    return "Block " + str(number) + ": more than one reward (neural)"  # neural
 
         if block_hash_suggested(block) != block["hash"]:  # neural
             return "Block " + str(number) + ": wrong block hash (neural)"  # neural

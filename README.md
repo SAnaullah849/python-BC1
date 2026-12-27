@@ -7,7 +7,7 @@ Bitcoin-style mining: hash, Merkle tree and simple Proof of Work. Console progra
 
 This is a learning project only. The code is simplified and has not been audited. Never use it for real data or real money.
 
-All files in this copy contain machine-generated material. This revision builds on public commit `e1e3c7e65c5b3f38dcc6ee74287c07e1947a1669`. The original nine public commits are credited to AI Assistant. The corresponding earlier project identifies Claude as the original tool. Claude generated the Merkle tree and the rest of the initial implementation. Codex revised the console, verification, tests and documentation here. See PROMPTS.md for the division of work.
+All files in this copy contain machine-generated material. This revision builds on public commit `e1e3c7e65c5b3f38dcc6ee74287c07e1947a1669`. The original nine public commits are credited to AI Assistant. The corresponding earlier project identifies Claude as the original tool. Claude generated the Merkle tree and the rest of the initial implementation. Codex revised the console, verification, tests and documentation here. Claude later fixed mining and verification bugs and corrected the documentation. See PROMPTS.md for the division of work.
 
 The code exceeds the assignment's limits on generated work. In particular, the hash and mining loop were machine-generated. Passing tests does not establish eligibility for independent-work credit.
 
@@ -20,7 +20,7 @@ The code exceeds the assignment's limits on generated work. In particular, the h
 | merkle.py | 2. Merkle tree | `synthetic`, functions end with `_synthetic` | Merkle root, Merkle proof, proof check. |
 | blocks.py | 3. Blocks and shared file | `suggested`, names end with `_suggested` | Block header, block hash, genesis block, chain.json load/save, waiting records. |
 | mining.py | 4. Mining | `generated`, names start with `gen_` | Proof of Work (hash must start with `00`), mining a block. |
-| verify.py | 5. Verification | `neural`, check named `check_chain_neural` | Checks numbers, previous hashes, Merkle roots, block hashes and the `00` rule. |
+| verify.py | 5. Verification | `neural`, check named `check_chain_neural` | Checks numbers, previous hashes, Merkle roots, repeated records, rewards, block hashes and the `00` rule. |
 | client.py | 6. Console client | `auto`, menu functions start with `auto_` | The menu. Shows `interface: automatic`. |
 | tests/test_all.py | Tests | `[AI]`, names end with `_artificial` | Tests for hash, Merkle tree, mining and verification. |
 
@@ -45,7 +45,7 @@ Hash test values and avalanche effect:
 python hash_demo.py
 ```
 
-Run the 21 automated tests from the project folder.
+Run the 27 automated tests from the project folder.
 
 ```
 python -m unittest discover -s tests -p "test_*.py"
@@ -69,6 +69,7 @@ SHA-256 (FIPS 180-4). Checked against the published values for the empty string,
 
 - Difficulty is fixed at two hex zeros (about 256 tries per block).
 - No signatures, keys or balances: anyone can write any record.
-- Two clients pressing Mine at the same moment are not handled.
+- Mining reads chain.json again before saving, so records added during mining are kept and a second miner starts again on the new block. There is no file lock, so two writes at exactly the same instant can still conflict.
+- A block cannot contain the same record twice. The second copy waits for the next block.
 - Someone who changes an old block and mines it and all later blocks again passes Verify, because there is no network and no longest-chain rule.
 - Pure Python SHA-256 is much slower than a real library.

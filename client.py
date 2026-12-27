@@ -3,7 +3,7 @@
 import sys  # auto
 
 from blocks import load_chain_suggested, add_record_suggested  # auto
-from mining import gen_mine_block  # auto
+from mining import gen_mine_block, gen_reward_start  # auto
 from verify import check_chain_neural  # auto
 from merkle import merkle_proof_synthetic, verify_proof_synthetic  # auto
 
@@ -32,6 +32,9 @@ def auto_add_record():  # auto
     record = input("Record (example: Alice -> Bob: 30): ").strip()  # auto
     if record == "":  # auto
         print("Empty record, nothing added.")  # auto
+        return  # auto
+    if record.startswith(gen_reward_start):  # auto
+        print("Only mining can create a reward, nothing added.")  # auto
         return  # auto
     add_record_suggested(CHAIN_FILE, record)  # auto
     print("Record added to the waiting list.")  # auto
