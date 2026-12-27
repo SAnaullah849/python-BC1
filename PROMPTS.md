@@ -14,3 +14,8 @@ The following entries summarize the requests and results.
 4. Correct missing or incorrect behavior. Codex added block validation, marked successful verification, updated client input and error handling, added regression tests and updated the documentation. The hash, Merkle tree and mining implementation remain from the original project.
 5. Codex reviewed Git attribution and preserved the author details of all nine original commits.
 6. Publish the tested revision, explain how to run it and help prepare report materials. Codex prepared the Git updates and checked the Python program. The report materials are separate from the program.
+
+## Revision by Claude, 27 December 2026
+
+7. "plz anaylyze this repoand we have towork on this project". Claude ran the program and reported three bugs and several report problems.
+8. "Can you do the updates directly in the repo?" Claude fixed records lost during mining, repeated records accepted by verification and unchecked rewards. Claude added six tests and corrected the README and report.md.
