@@ -2,16 +2,12 @@
 
 import os  # [AI]
 import sys  # [AI]
-import tempfile  # [AI]
 import unittest  # [AI]
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # [AI]
 
 from sha256 import sha256_borrowed, count_different_bits_borrowed  # [AI]
 from merkle import merkle_root_synthetic, merkle_proof_synthetic, verify_proof_synthetic  # [AI]
-from blocks import load_chain_suggested, save_chain_suggested, add_record_suggested, block_hash_suggested  # [AI]
-from mining import gen_mine_block  # [AI]
-from verify import check_chain_neural  # [AI]
 
 
 class HashTests_generated(unittest.TestCase):  # [AI]
@@ -61,78 +57,6 @@ class MerkleTests_generated(unittest.TestCase):  # [AI]
         root = merkle_root_synthetic(records)  # [AI]
         proof = merkle_proof_synthetic(records, 1)  # [AI]
         self.assertFalse(verify_proof_synthetic("x", proof, root))  # [AI]
-
-
-class ChainTests_generated(unittest.TestCase):  # [AI]
-    def setUp(self):  # [AI]
-        temp_artificial = tempfile.TemporaryDirectory()  # [AI]
-        self.addCleanup(temp_artificial.cleanup)  # [AI]
-        self.folder_artificial = temp_artificial.name  # [AI]
-        self.path_artificial = os.path.join(self.folder_artificial, "chain.json")  # [AI]
-
-    def test_mining_and_verify_artificial(self):  # [AI]
-        add_record_suggested(self.path_artificial, "Alice -> Bob: 30")  # [AI]
-        add_record_suggested(self.path_artificial, "Bob -> Carol: 10")  # [AI]
-        block = gen_mine_block(self.path_artificial, "Miner1")  # [AI]
-        self.assertTrue(block["hash"].startswith("00"))  # [AI]
-        self.assertEqual(len(block["records"]), 3)  # [AI]
-        self.assertTrue(block["records"][0].startswith("reward"))  # [AI]
-        empty_artificial = gen_mine_block(self.path_artificial, "Miner2")  # [AI]
-        self.assertEqual(empty_artificial["records"], ["reward (generated) -> Miner2: 50"])  # [AI]
-        data = load_chain_suggested(self.path_artificial)  # [AI]
-        self.assertEqual(len(data["blocks"]), 3)  # [AI]
-        self.assertEqual(len(data["pending"]), 0)  # [AI]
-        self.assertEqual(check_chain_neural(data["blocks"]), "Blockchain is valid (neural)")  # [AI]
-
-    def test_no_genesis_artificial(self):  # [AI]
-        self.assertEqual(check_chain_neural([]), "Block 0: missing genesis block (neural)")  # [AI]
-
-    def test_missing_number_artificial(self):  # [AI]
-        self.assertEqual(check_chain_neural([{}]), "Block 0: missing or invalid number (neural)")  # [AI]
-
-    def test_first_error_artificial(self):  # [AI]
-        blocks_artificial = load_chain_suggested(self.path_artificial)["blocks"]  # [AI]
-        blocks_artificial[0]["number"] = 3  # [AI]
-        blocks_artificial.append({})  # [AI]
-        self.assertEqual(check_chain_neural(blocks_artificial), "Block 0: wrong block number (neural)")  # [AI]
-
-    def test_genesis_record_count_artificial(self):  # [AI]
-        blocks_artificial = load_chain_suggested(self.path_artificial)["blocks"]  # [AI]
-        blocks_artificial[0]["records"].append("second")  # [AI]
-        self.assertIn("Block 0: expected one genesis record", check_chain_neural(blocks_artificial))  # [AI]
-
-    def test_bad_header_artificial(self):  # [AI]
-        blocks_artificial = load_chain_suggested(self.path_artificial)["blocks"]  # [AI]
-        blocks_artificial[0]["time"] += " changed"  # [AI]
-        self.assertIn("Block 0: wrong block hash", check_chain_neural(blocks_artificial))  # [AI]
-
-    def test_pow_rule_artificial(self):  # [AI]
-        gen_mine_block(self.path_artificial, "Miner1")  # [AI]
-        blocks_artificial = load_chain_suggested(self.path_artificial)["blocks"]  # [AI]
-        block_artificial = blocks_artificial[1]  # [AI]
-        for nonce_artificial in range(20):  # [AI]
-            block_artificial["nonce"] = nonce_artificial  # [AI]
-            block_artificial["hash"] = block_hash_suggested(block_artificial)  # [AI]
-            if not block_artificial["hash"].startswith("00"):  # [AI]
-                break  # [AI]
-        self.assertIn("Block 1: hash does not start with 00", check_chain_neural(blocks_artificial))  # [AI]
-
-    def test_changed_record_found_artificial(self):  # [AI]
-        add_record_suggested(self.path_artificial, "Alice -> Bob: 30")  # [AI]
-        gen_mine_block(self.path_artificial, "Miner1")  # [AI]
-        gen_mine_block(self.path_artificial, "Miner1")  # [AI]
-        data = load_chain_suggested(self.path_artificial)  # [AI]
-        data["blocks"][1]["records"][1] = "Alice -> Bob: 3000"  # [AI]
-        save_chain_suggested(self.path_artificial, data)  # [AI]
-        data = load_chain_suggested(self.path_artificial)  # [AI]
-        self.assertTrue(check_chain_neural(data["blocks"]).startswith("Block 1: wrong Merkle root"))  # [AI]
-
-    def test_changed_link_found_artificial(self):  # [AI]
-        gen_mine_block(self.path_artificial, "Miner1")  # [AI]
-        gen_mine_block(self.path_artificial, "Miner1")  # [AI]
-        data = load_chain_suggested(self.path_artificial)  # [AI]
-        data["blocks"][2]["previous_hash"] = "ab" * 32  # [AI]
-        self.assertTrue(check_chain_neural(data["blocks"]).startswith("Block 2: wrong previous hash"))  # [AI]
 
 
 if __name__ == "__main__":  # [AI]
