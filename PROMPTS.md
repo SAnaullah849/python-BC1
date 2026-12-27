@@ -19,3 +19,9 @@ The following entries summarize the requests and results.
 
 7. "plz anaylyze this repoand we have towork on this project". Claude ran the program and reported three bugs and several report problems.
 8. "Can you do the updates directly in the repo?" Claude fixed records lost during mining, repeated records accepted by verification and unchecked rewards. Claude added six tests and corrected the README and report.md.
+
+## Second version by Claude, 27 December 2026
+
+9. Create a branch for assignment 2 and use the repository owner's username for new commits. Claude set the commit name to SAnaullah849. The code is still written by Claude.
+10. Copy every change to the project folder on the owner's computer.
+11. A specification with 13 parts: RSA, signatures, accounts, wallets, UTXO, Proof of Stake, verification, attacks, client, tests, README and report. Claude wrote the code, tests, demonstration, README and report draft, ran the tests and took the screenshots.
